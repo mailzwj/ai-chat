@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AI Chat</title>
+    <style>
+      :root {
+        --primary: 250 84% 62%;
+        --primary-foreground: 0 0% 100%;
+        --bg-primary: 240 10% 3%;
+        --bg-secondary: 240 10% 10%;
+        --bg-hover: 240 10% 15%;
+        --text-primary: 0 0% 98%;
+        --text-secondary: 0 0% 65%;
+        --border: 240 10% 20%;
+        --user-bubble: 250 84% 62%;
+        --user-bubble-text: 0 0% 100%;
+        --assistant-bubble: 240 10% 15%;
+        --assistant-bubble-text: 0 0% 90%;
+        --shadow: 0 0% 0%;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg-primary: 0 0% 100%;
+          --bg-secondary: 240 5% 96%;
+          --bg-hover: 240 5% 90%;
+          --text-primary: 0 0% 10%;
+          --text-secondary: 0 0% 40%;
+          --border: 240 5% 85%;
+          --assistant-bubble: 240 5% 92%;
+          --assistant-bubble-text: 0 0% 15%;
+        }
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
