@@ -49,16 +49,14 @@ function App() {
           <h1 className="text-lg font-semibold">AI Chat</h1>
         </div>
         <div className="flex gap-1">
-          {(!currentConversation || isWide) && (
-            <button
-              onClick={handleCreateConversation}
-              className="p-2 rounded-lg hover:bg-[hsl(var(--bg-hover))] active:scale-95 transition-all"
-              aria-label="创建新对话"
-              title="创建新对话"
-            >
-              <Plus className="w-5 h-5" />
-            </button>
-          )}
+          <button
+            onClick={handleCreateConversation}
+            className="p-2 rounded-lg hover:bg-[hsl(var(--bg-hover))] active:scale-95 transition-all"
+            aria-label="创建新对话"
+            title="创建新对话"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
           <button
             onClick={() => setShowSettingsModal(true)}
             className="p-2 rounded-lg hover:bg-[hsl(var(--bg-hover))] active:scale-95 transition-all"
