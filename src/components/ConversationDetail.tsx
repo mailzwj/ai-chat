@@ -4,7 +4,7 @@ import { useConversationStore } from '../stores/conversationStore';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { githubDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 interface LocalAttachment {
   id: string;
@@ -43,10 +43,9 @@ function ConversationDetail({ onBack }: { onBack?: () => void }) {
 
   const handleSend = async () => {
     if (!input.trim() && attachments.length === 0) return;
-    await sendMessage(input.trim(), attachments, () => {
-      setInput('');
-      setAttachments([]);
-    });
+    await sendMessage(input.trim(), attachments);
+    setInput('');
+    setAttachments([]);
   };
 
   const handleTextareaKeyDown = (e: React.KeyboardEvent) => {
@@ -83,7 +82,6 @@ function ConversationDetail({ onBack }: { onBack?: () => void }) {
 
   return (
     <div className="flex-1 flex flex-col h-full">
-      {/* Detail Header */}
       <div className="flex items-center gap-2 px-4 py-3 bg-[hsl(var(--bg-secondary))] border-b border-[hsl(var(--border))]">
         <button
           onClick={onBack}
@@ -95,7 +93,6 @@ function ConversationDetail({ onBack }: { onBack?: () => void }) {
         <h2 className="text-sm font-medium truncate flex-1">{currentConversation?.title || '未命名对话'}</h2>
       </div>
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-3 opacity-50">
@@ -123,9 +120,7 @@ function ConversationDetail({ onBack }: { onBack?: () => void }) {
         <div ref={scrollRef} />
       </div>
 
-      {/* Input Area */}
       <div className="p-4 bg-[hsl(var(--bg-secondary))] border-t border-[hsl(var(--border))]">
-        {/* Attachments Preview */}
         {attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3 fade-in">
             {attachments.map((att) => (
@@ -192,6 +187,24 @@ function ConversationDetail({ onBack }: { onBack?: () => void }) {
 function MessageBubble({ message, index }: { message: any; index: number }) {
   const isUser = message.role === 'user';
 
+  const codeComponent = ({ inline, className, children }: { inline?: boolean; className?: string; children?: React.ReactNode }) => {
+    const match = /language-(\w+)/.exec(className || '');
+    if (!inline && match && children) {
+      return (
+        <div className="rounded-lg my-2 overflow-hidden">
+          <SyntaxHighlighter
+            children={String(children).replace(/\n$/, '')}
+            style={oneDark}
+            language={match[1]}
+            wrapLines
+            wrapClassName="!bg-transparent !p-0"
+          />
+        </div>
+      );
+    }
+    return <code className="px-1 py-0.5 bg-[hsl(var(--bg-hover))] rounded text-xs">{children as React.ReactNode}</code>;
+  };
+
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} slide-up`}
          style={{ animationDelay: `${index * 30}ms` }}
@@ -201,50 +214,23 @@ function MessageBubble({ message, index }: { message: any; index: number }) {
           ? 'bg-[hsl(var(--user-bubble))] text-[hsl(var(--user-bubble-text))] rounded-br-sm'
           : 'bg-[hsl(var(--assistant-bubble))] text-[hsl(var(--assistant-bubble-text))] rounded-tl-sm'
       }`}>
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          className="text-sm leading-relaxed markdown-content"
-          components={{
-            code({ node, inline, className, children, ...props }) {
-              const match = /language-(\w+)/.exec(className || '');
-              return !inline && match ? (
-                <SyntaxHighlighter
-                  {...props}
-                  children={String(children).replace(/\n$/, '')}
-                  style={githubDark}
-                  language={match[1]}
-                  PreTag="div"
-                  className="rounded-lg my-2"
-                />
-              ) : (
-                <code className="px-1 py-0.5 bg-[hsl(var(--bg-hover))] rounded text-xs" {...props} children={children} />
-              );
-            },
-            p({ children }) {
-              return <p className="mb-2 last:mb-0">{children}</p>;
-            },
-            ul({ children }) {
-              return <ul className="list-disc list-inside mb-2">{children}</ul>;
-            },
-            ol({ children }) {
-              return <ol className="list-decimal list-inside mb-2">{children}</ol>;
-            },
-            blockquote({ children }) {
-              return <blockquote className="border-l-2 border-[hsl(var(--border))] pl-3 italic opacity-70 my-2">{children}</blockquote>;
-            },
-            table({ children }) {
-              return <div className="overflow-x-auto my-2"><table className="border-collapse w-full text-sm">{children}</table></div>;
-            },
-            th({ children }) {
-              return <th className="border border-[hsl(var(--border))] px-2 py-1.5 bg-[hsl(var(--bg-hover))] font-medium">{children}</th>;
-            },
-            td({ children }) {
-              return <td className="border border-[hsl(var(--border))] px-2 py-1.5">{children}</td>;
-            },
-          }}
-        >
-          {message.content}
-        </ReactMarkdown>
+        <div className="text-sm leading-relaxed markdown-content">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              code: codeComponent,
+              p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+              ul: ({ children }) => <ul className="list-disc list-inside mb-2">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal list-inside mb-2">{children}</ol>,
+              blockquote: ({ children }) => <blockquote className="border-l-2 border-[hsl(var(--border))] pl-3 italic opacity-70 my-2">{children}</blockquote>,
+              table: ({ children }) => <div className="overflow-x-auto my-2"><table className="border-collapse w-full text-sm">{children}</table></div>,
+              th: ({ children }) => <th className="border border-[hsl(var(--border))] px-2 py-1.5 bg-[hsl(var(--bg-hover))] font-medium">{children}</th>,
+              td: ({ children }) => <td className="border border-[hsl(var(--border))] px-2 py-1.5">{children}</td>,
+            }}
+          >
+            {message.content}
+          </ReactMarkdown>
+        </div>
         {message.attachments?.map((att: any, i: number) => (
           att.attachment_type === 'image' ? (
             <img key={i} src={att.data_url} alt="Attachment" className="message-image" />
